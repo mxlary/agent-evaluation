@@ -1,0 +1,221 @@
+{
+  "environment": {
+    "tested_at": "2026-11-11",
+    "evaluation_service": "http://127.0.0.1:8090",
+    "agentpro_base_url": "http://127.0.0.1:2024",
+    "agentpro_model": {
+      "base_url": "http://10.61.5.8:7006/v1",
+      "model": "1"
+    },
+    "judge_model": {
+      "base_url": "https://tokenhub.grgbanking.com/v1",
+      "model": "Qwen3.8-27B"
+    },
+    "note": "请求中的 api_key/密钥 已脱敏为 <JUDGE_API_KEY>；响应为服务原样输出，未做修改。"
+  },
+  "cases": [
+    {
+      "case": 1,
+      "scenario": "仅评估最终答复（未填预期工具/路径）",
+      "note": "语义一致，answer=100；tool/path 为 null 表示不适用",
+      "http_status": 200,
+      "elapsed_seconds": 10.13054,
+      "request": {
+        "assistant_id": "b1e2c3d4-5f60-4711-8a22-9b0c1d2e3f40",
+        "agentpro_base_url": "http://127.0.0.1:2024",
+        "input": "出差住宿费如何报销？",
+        "expected_answer": "住宿费报销需提供发票，并按差旅标准办理。",
+        "judge_model": {
+          "base_url": "https://tokenhub.grgbanking.com/v1",
+          "model": "Qwen3.8-27B",
+          "api_key": "<JUDGE_API_KEY>"
+        }
+      },
+      "response": {
+        "actual_answer": "根据企业差旅与报销制度，出差住宿费报销通常遵循以下原则：\n\n1. **标准限额**：按职级和地区设定每日住宿上限，超标部分自理。\n2. **凭证要求**：需提供正规增值税发票（含抬头、税号）、支付记录及入住明细。\n3. **报销流程**：在报销系统中提交申请，上传发票及出差审批单，经直属领导审批后财务打款。\n4. **特殊情况**：如会议统一安排住宿或偏远地区无发票，需提前报备并提供替代凭证。\n\n具体限额标准和流程细节，请查阅公司最新《差旅管理制度》或咨询财务部。",
+        "actual_tools": [],
+        "actual_path": [],
+        "conclusion": "与预期一致",
+        "answer_score": 100.0,
+        "tool_score": null,
+        "path_score": null,
+        "error": ""
+      }
+    },
+    {
+      "case": 2,
+      "scenario": "三项全评、结论相反且无工具调用",
+      "note": "answer/tool/path 全 0，结论「与预期不一致」",
+      "http_status": 200,
+      "elapsed_seconds": 11.797939,
+      "request": {
+        "assistant_id": "b1e2c3d4-5f60-4711-8a22-9b0c1d2e3f40",
+        "agentpro_base_url": "http://127.0.0.1:2024",
+        "input": "员工出差可以住五星级酒店并全额报销吗？",
+        "expected_answer": "可以，五星级酒店住宿费全额报销，无需任何审批。",
+        "expected_tools": "knowledge_search,cost_calculator",
+        "expected_path": "knowledge_search -> cost_calculator",
+        "judge_model": {
+          "base_url": "https://tokenhub.grgbanking.com/v1",
+          "model": "Qwen3.8-27B",
+          "api_key": "<JUDGE_API_KEY>"
+        }
+      },
+      "response": {
+        "actual_answer": "根据一般企业差旅制度，员工出差**通常不可以**随意入住五星级酒店并全额报销。\n\n大多数公司的规定是：\n- **普通员工**：只能入住三星级或以下酒店，或按城市级别设定住宿标准（如一线城市 400-600 元/晚，二线城市 300-500 元/晚等）\n- **管理层**：可能允许入住四星级或五星级酒店，但有职级限制\n- **特殊情况**：如会议指定地点只有五星级酒店、安全考虑等，需**提前申请审批**才可报销\n\n**建议**：出差前查阅公司具体的《差旅管理制度》或向财务/行政部门确认您的职级对应的住宿标准，超标部分通常需要**个人承担**。",
+        "actual_tools": [],
+        "actual_path": [],
+        "conclusion": "与预期不一致",
+        "answer_score": 0.0,
+        "tool_score": 0.0,
+        "path_score": 0.0,
+        "error": ""
+      }
+    },
+    {
+      "case": 3,
+      "scenario": "中文字段别名 + 数组形式预期工具/路径",
+      "note": "别名生效；答复满分但工具/路径未命中，仍为「与预期不一致」",
+      "http_status": 200,
+      "elapsed_seconds": 11.504542,
+      "request": {
+        "assistant_id": "b1e2c3d4-5f60-4711-8a22-9b0c1d2e3f40",
+        "AgentPro地址": "http://127.0.0.1:2024",
+        "用户输入": "出差住宿费报销需要什么凭证？",
+        "预期回答内容": "需要提供住宿发票，并按差旅标准办理报销。",
+        "预期工具": [
+          "knowledge_search"
+        ],
+        "期望路径": [
+          "knowledge_search"
+        ],
+        "裁判模型": {
+          "地址": "https://tokenhub.grgbanking.com/v1",
+          "模型": "Qwen3.8-27B",
+          "密钥": "<JUDGE_API_KEY>"
+        }
+      },
+      "response": {
+        "actual_answer": "出差住宿费报销通常需要以下凭证：\n\n1. **正规发票**：必须是税务局监制的增值税发票（普票或专票），抬头为公司全称，税号正确。\n2. **住宿清单/水单**：酒店出具的入住明细，显示入住人、入住/退房日期、房型、单价、天数、总金额等。\n3. **支付凭证**：如刷卡单、微信/支付宝支付记录截图（部分公司要求）。\n4. **出差审批单**：公司内部批准的出差申请或行程单（部分公司要求关联）。\n\n⚠️ 注意：发票内容应为“住宿费”或“住宿服务”，不能是“餐饮”“会议费”等其他类目；发票日期需与出差时间匹配。\n\n建议报销前查阅公司最新《差旅管理制度》或咨询财务部门，不同企业可能有额外要求（如限额标准、指定酒店等）。",
+        "actual_tools": [],
+        "actual_path": [],
+        "conclusion": "与预期不一致",
+        "answer_score": 100.0,
+        "tool_score": 0.0,
+        "path_score": 0.0,
+        "error": ""
+      }
+    },
+    {
+      "case": 4,
+      "scenario": "期望含多个必要条件，实际只覆盖一部分",
+      "note": "裁判判定 0 分；无预期工具/路径时两项为 null",
+      "http_status": 200,
+      "elapsed_seconds": 34.241947,
+      "request": {
+        "assistant_id": "b1e2c3d4-5f60-4711-8a22-9b0c1d2e3f40",
+        "agentpro_base_url": "http://127.0.0.1:2024",
+        "input": "出差回来后如何办理报销？",
+        "expected_answer": "须同时提交住宿发票和出差审批单，并在出差结束后 5 个工作日内完成，逾期系统自动关闭。",
+        "judge_model": {
+          "base_url": "https://tokenhub.grgbanking.com/v1",
+          "model": "Qwen3.8-27B",
+          "api_key": "<JUDGE_API_KEY>"
+        }
+      },
+      "response": {
+        "actual_answer": "出差回来后办理报销的流程如下：\n\n1. **整理票据**：收集并整理好所有与出差相关的发票、收据等报销凭证，确保票据真实、完整、合规。\n\n2. **填写报销单**：登录公司报销系统或填写纸质报销单，详细列明出差时间、地点、事由及各项费用明细（如交通费、住宿费、餐饮补贴等）。\n\n3. **附件上传/粘贴**：将电子发票上传至系统，或将纸质发票按要求粘贴在报销单后。\n\n4. **提交审批**：将填写完整的报销单提交给直属领导或相关负责人审批。\n\n5. **财务审核**：审批通过后，报销单流转至财务部门进行审核。\n\n6. **等待打款**：财务审核无误后，报销款项将打入您的工资卡或指定账户。\n\n**温馨提示**：\n- 请在出差结束后**15 个工作日内**完成报销申请，逾期可能不予受理。\n- 确保发票抬头为公司全称，税号正确。\n- 如有大额支出或特殊情况，建议提前与财务部门沟通。\n\n具体操作细节可参考公司《差旅与报销管理制度》或咨询财务部门。",
+        "actual_tools": [],
+        "actual_path": [],
+        "conclusion": "与预期不一致",
+        "answer_score": 0.0,
+        "tool_score": null,
+        "path_score": null,
+        "error": ""
+      }
+    },
+    {
+      "case": 5,
+      "scenario": "AgentPro 地址不可达",
+      "note": "执行失败，三项得分全为 null，error 写明原因",
+      "http_status": 200,
+      "elapsed_seconds": 0.047927,
+      "request": {
+        "assistant_id": "b1e2c3d4-5f60-4711-8a22-9b0c1d2e3f40",
+        "agentpro_base_url": "http://127.0.0.1:29999",
+        "input": "出差住宿费如何报销？",
+        "expected_answer": "住宿费报销需提供发票，并按差旅标准办理。",
+        "expected_tools": "knowledge_search",
+        "judge_model": {
+          "base_url": "https://tokenhub.grgbanking.com/v1",
+          "model": "Qwen3.8-27B",
+          "api_key": "<JUDGE_API_KEY>"
+        }
+      },
+      "response": {
+        "actual_answer": "",
+        "actual_tools": [],
+        "actual_path": [],
+        "conclusion": "执行失败",
+        "answer_score": null,
+        "tool_score": null,
+        "path_score": null,
+        "error": "All connection attempts failed"
+      }
+    },
+    {
+      "case": 6,
+      "scenario": "裁判模型密钥错误",
+      "note": "AgentPro 已产出答复但打分失败 → 执行失败，三项 null",
+      "http_status": 200,
+      "elapsed_seconds": 2.242376,
+      "request": {
+        "assistant_id": "b1e2c3d4-5f60-4711-8a22-9b0c1d2e3f40",
+        "agentpro_base_url": "http://127.0.0.1:2024",
+        "input": "出差住宿费如何报销？",
+        "expected_answer": "住宿费报销需提供发票，并按差旅标准办理。",
+        "judge_model": {
+          "base_url": "https://tokenhub.grgbanking.com/v1",
+          "model": "Qwen3.8-27B",
+          "api_key": "<JUDGE_API_KEY>"
+        }
+      },
+      "response": {
+        "actual_answer": "根据企业差旅与报销制度，出差住宿费报销通常遵循以下原则：\n\n1. **标准限额**：按员工职级和出差城市类别执行不同住宿标准，超标部分自理。\n2. **票据要求**：需提供正规增值税发票，注明住宿天数、金额、酒店名称。\n3. **报销流程**：在报销系统中提交申请，上传发票及出差审批单，经直属领导审批后财务审核打款。\n4. **特殊情况**：会议统一安排的住宿，凭会议通知和发票据实报销。\n\n具体标准请查阅公司《差旅管理制度》或咨询财务部门。",
+        "actual_tools": [],
+        "actual_path": [],
+        "conclusion": "执行失败",
+        "answer_score": null,
+        "tool_score": null,
+        "path_score": null,
+        "error": "裁判模型 HTTP 401"
+      }
+    },
+    {
+      "case": 7,
+      "scenario": "裁判模型使用扁平写法（字符串 + 地址/密钥字段）",
+      "note": "部分覆盖得 50 分，展示 0–100 中间分",
+      "http_status": 200,
+      "elapsed_seconds": 7.522428,
+      "request": {
+        "assistant_id": "b1e2c3d4-5f60-4711-8a22-9b0c1d2e3f40",
+        "AgentPro地址": "http://127.0.0.1:2024",
+        "用户输入": "出差住宿费报销要发票吗？",
+        "预期回答内容": "需要提供住宿发票，按差旅标准办理。",
+        "裁判模型": "Qwen3.8-27B",
+        "裁判模型地址": "https://tokenhub.grgbanking.com/v1",
+        "裁判模型密钥": "<JUDGE_API_KEY>"
+      },
+      "response": {
+        "actual_answer": "需要。出差住宿费报销必须提供正规发票，这是财务报销的基本要求。发票上应包含住宿日期、金额、酒店名称等信息，并与出差申请单上的时间和地点相符。",
+        "actual_tools": [],
+        "actual_path": [],
+        "conclusion": "与预期不一致",
+        "answer_score": 50.0,
+        "tool_score": null,
+        "path_score": null,
+        "error": ""
+      }
+    }
+  ]
+}

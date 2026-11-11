@@ -1,0 +1,13 @@
+{
+  "assistant_id": "替换为被评 assistant_id",
+  "agentpro_base_url": "http://127.0.0.1:2024",
+  "input": "出差住宿费如何报销？",
+  "expected_answer": "住宿费报销需提供发票，并按差旅标准办理。",
+  "expected_tools": "knowledge_search",
+  "expected_path": "knowledge_search",
+  "judge_model": {
+    "base_url": "http://model-gateway.example/v1",
+    "model": "替换为裁判模型名",
+    "api_key": "替换为平台提供的密钥"
+  }
+}
