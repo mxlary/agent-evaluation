@@ -354,7 +354,7 @@ a{color:var(--accent)}
 <tr>
 <td><code>conclusion</code></td>
 <td>string</td>
-<td><code>与预期一致</code> / <code>与预期不一致</code> / <code>执行失败</code></td>
+<td><code>完全符合预期</code> / <code>部分符合预期</code> / <code>不符合预期</code> / <code>执行失败</code></td>
 </tr>
 <tr>
 <td><code>answer_score</code></td>
@@ -399,14 +399,14 @@ a{color:var(--accent)}
 <td>0–100</td>
 <td>0–100</td>
 <td>0–100</td>
-<td>一致 / 不一致</td>
+<td>完全 / 部分 / 不符合</td>
 </tr>
 <tr>
 <td>正常评估，未填预期工具/路径</td>
 <td>0–100</td>
 <td><code>null</code></td>
 <td><code>null</code></td>
-<td>一致 / 不一致</td>
+<td>完全 / 部分 / 不符合</td>
 </tr>
 <tr>
 <td>AgentPro 执行失败 / 超时 / 审批挂起</td>
@@ -424,13 +424,13 @@ a{color:var(--accent)}
 </tr>
 </tbody>
 </table>
-<p>执行失败时 <code>actual_answer</code>、<code>actual_tools</code>、<code>actual_path</code> <strong>仍可能非空</strong>（例如 AgentPro 已正常答完、但裁判模型鉴权失败），平台应结合 <code>error</code> 判断，不能只看答复是否为空。<code>conclusion</code> 的判定规则：所有<strong>有效</strong>得分项均为 100 → <code>与预期一致</code>；任一有效项 &lt; 100 → <code>与预期不一致</code>。</p>
+<p>执行失败时 <code>actual_answer</code>、<code>actual_tools</code>、<code>actual_path</code> <strong>仍可能非空</strong>（例如 AgentPro 已正常答完、但裁判模型鉴权失败），平台应结合 <code>error</code> 判断，不能只看答复是否为空。<code>conclusion</code> 的判定规则：按<strong>综合分</strong>分档（综合分 = 有效项按第 4 节权重规则加权，三项齐全时即 <code>回答×34% + 工具×33% + 路径×33%</code>）——90–100 → <code>完全符合预期</code>；60–89 → <code>部分符合预期</code>；0–59 → <code>不符合预期</code>。<strong>「完全符合预期」或「部分符合预期」均计为命中，「不符合预期」不计入命中</strong>；执行失败不参与分档。</p>
 <h4 id="323">3.2.3 响应示例</h4>
 <pre><code class="language-json">{
   &quot;actual_answer&quot;: &quot;请附上住宿发票，费用按公司差旅额度核销。&quot;,
   &quot;actual_tools&quot;: [&quot;knowledge_search&quot;, &quot;cost_calculator&quot;],
   &quot;actual_path&quot;: [&quot;knowledge_search&quot;, &quot;cost_calculator&quot;],
-  &quot;conclusion&quot;: &quot;与预期一致&quot;,
+  &quot;conclusion&quot;: &quot;完全符合预期&quot;,
   &quot;answer_score&quot;: 100.0,
   &quot;tool_score&quot;: 100.0,
   &quot;path_score&quot;: 100.0,
@@ -470,8 +470,8 @@ a{color:var(--accent)}
 </tr>
 <tr>
 <td><code>conclusion</code></td>
-<td>任一有效得分 &lt; 100 → <code>与预期不一致</code>；否则 <code>与预期一致</code></td>
-<td>失败用例不按 0 分计入</td>
+<td>综合分 90–100 → <code>完全符合预期</code>；60–89 → <code>部分符合预期</code>；0–59 → <code>不符合预期</code>。完全符合、部分符合均计为命中</td>
+<td>执行失败用例不参与分档</td>
 </tr>
 </tbody>
 </table>
@@ -812,7 +812,7 @@ cp .env.example .env
 <td>1</td>
 <td>仅评估最终答复</td>
 <td>10.13s</td>
-<td><code>与预期一致</code></td>
+<td><code>完全符合预期</code></td>
 <td><code>100.0</code></td>
 <td><code>null</code></td>
 <td><code>null</code></td>
@@ -821,7 +821,7 @@ cp .env.example .env
 <td>2</td>
 <td>三项全评、结论相反、无工具调用</td>
 <td>11.80s</td>
-<td><code>与预期不一致</code></td>
+<td><code>不符合预期</code></td>
 <td><code>0.0</code></td>
 <td><code>0.0</code></td>
 <td><code>0.0</code></td>
@@ -830,7 +830,7 @@ cp .env.example .env
 <td>3</td>
 <td>中文字段别名 + 数组形式预期项</td>
 <td>11.50s</td>
-<td><code>与预期不一致</code></td>
+<td><code>不符合预期</code></td>
 <td><code>100.0</code></td>
 <td><code>0.0</code></td>
 <td><code>0.0</code></td>
@@ -839,7 +839,7 @@ cp .env.example .env
 <td>4</td>
 <td>期望含多个必要条件，实际未覆盖</td>
 <td>34.24s</td>
-<td><code>与预期不一致</code></td>
+<td><code>不符合预期</code></td>
 <td><code>0.0</code></td>
 <td><code>null</code></td>
 <td><code>null</code></td>
@@ -866,7 +866,7 @@ cp .env.example .env
 <td>7</td>
 <td>裁判模型扁平写法，部分覆盖</td>
 <td>7.52s</td>
-<td><code>与预期不一致</code></td>
+<td><code>不符合预期</code></td>
 <td><code>50.0</code></td>
 <td><code>null</code></td>
 <td><code>null</code></td>
@@ -896,16 +896,16 @@ cp .env.example .env
   &quot;actual_answer&quot;: &quot;根据企业差旅与报销制度，出差住宿费报销通常遵循以下原则：\n\n1. **标准限额**：按职级和地区设定每日住宿上限，超标部分自理。\n2. **凭证要求**：需提供正规增值税发票（含抬头、税号）、支付记录及入住明细。\n3. **报销流程**：在报销系统中提交申请，上传发票及出差审批单，经直属领导审批后财务打款。\n4. **特殊情况**：如会议统一安排住宿或偏远地区无发票，需提前报备并提供替代凭证。\n\n具体限额标准和流程细节，请查阅公司最新《差旅管理制度》或咨询财务部。&quot;,
   &quot;actual_tools&quot;: [],
   &quot;actual_path&quot;: [],
-  &quot;conclusion&quot;: &quot;与预期一致&quot;,
+  &quot;conclusion&quot;: &quot;完全符合预期&quot;,
   &quot;answer_score&quot;: 100.0,
   &quot;tool_score&quot;: null,
   &quot;path_score&quot;: null,
   &quot;error&quot;: &quot;&quot;
 }
 </code></pre>
-<p><strong>读法</strong>：只填了 <code>expected_answer</code>，因此 <code>tool_score</code>、<code>path_score</code> 为 <code>null</code>（不适用），不是 0 分。裁判判定答复语义覆盖期望，<code>answer_score=100</code>，结论「与预期一致」。</p>
+<p><strong>读法</strong>：只填了 <code>expected_answer</code>，因此 <code>tool_score</code>、<code>path_score</code> 为 <code>null</code>（不适用），不是 0 分。裁判判定答复语义覆盖期望，<code>answer_score=100</code>，综合分 100 → 「完全符合预期」。</p>
 <h4 id="2_1">示例 2：三项全评、结论相反且无工具调用</h4>
-<p>answer/tool/path 全 0，结论「与预期不一致」。</p>
+<p>answer/tool/path 全 0，综合分 0 → 「不符合预期」。</p>
 <p>请求：</p>
 <pre><code class="language-json">{
   &quot;assistant_id&quot;: &quot;b1e2c3d4-5f60-4711-8a22-9b0c1d2e3f40&quot;,
@@ -926,16 +926,16 @@ cp .env.example .env
   &quot;actual_answer&quot;: &quot;根据一般企业差旅制度，员工出差**通常不可以**随意入住五星级酒店并全额报销。\n\n大多数公司的规定是：\n- **普通员工**：只能入住三星级或以下酒店，或按城市级别设定住宿标准（如一线城市 400-600 元/晚，二线城市 300-500 元/晚等）\n- **管理层**：可能允许入住四星级或五星级酒店，但有职级限制\n- **特殊情况**：如会议指定地点只有五星级酒店、安全考虑等，需**提前申请审批**才可报销\n\n**建议**：出差前查阅公司具体的《差旅管理制度》或向财务/行政部门确认您的职级对应的住宿标准，超标部分通常需要**个人承担**。&quot;,
   &quot;actual_tools&quot;: [],
   &quot;actual_path&quot;: [],
-  &quot;conclusion&quot;: &quot;与预期不一致&quot;,
+  &quot;conclusion&quot;: &quot;不符合预期&quot;,
   &quot;answer_score&quot;: 0.0,
   &quot;tool_score&quot;: 0.0,
   &quot;path_score&quot;: 0.0,
   &quot;error&quot;: &quot;&quot;
 }
 </code></pre>
-<p><strong>读法</strong>：期望与实际结论相反，裁判给 0 分；被评 assistant 未调用任何工具，两项工具/路径期望均未命中，各 0 分。三项有效得分都 &lt; 100 → 「与预期不一致」。</p>
+<p><strong>读法</strong>：期望与实际结论相反，裁判给 0 分；被评 assistant 未调用任何工具，两项工具/路径期望均未命中，各 0 分。综合分 0，处于 0–59 区间 → 「不符合预期」。</p>
 <h4 id="3">示例 3：中文字段别名 + 数组形式预期工具/路径</h4>
-<p>别名生效；答复满分但工具/路径未命中，仍为「与预期不一致」。</p>
+<p>别名生效；答复满分但工具/路径未命中，综合分 34 → 「不符合预期」。</p>
 <p>请求：</p>
 <pre><code class="language-json">{
   &quot;assistant_id&quot;: &quot;b1e2c3d4-5f60-4711-8a22-9b0c1d2e3f40&quot;,
@@ -960,14 +960,14 @@ cp .env.example .env
   &quot;actual_answer&quot;: &quot;出差住宿费报销通常需要以下凭证：\n\n1. **正规发票**：必须是税务局监制的增值税发票（普票或专票），抬头为公司全称，税号正确。\n2. **住宿清单/水单**：酒店出具的入住明细，显示入住人、入住/退房日期、房型、单价、天数、总金额等。\n3. **支付凭证**：如刷卡单、微信/支付宝支付记录截图（部分公司要求）。\n4. **出差审批单**：公司内部批准的出差申请或行程单（部分公司要求关联）。\n\n⚠️ 注意：发票内容应为“住宿费”或“住宿服务”，不能是“餐饮”“会议费”等其他类目；发票日期需与出差时间匹配。\n\n建议报销前查阅公司最新《差旅管理制度》或咨询财务部门，不同企业可能有额外要求（如限额标准、指定酒店等）。&quot;,
   &quot;actual_tools&quot;: [],
   &quot;actual_path&quot;: [],
-  &quot;conclusion&quot;: &quot;与预期不一致&quot;,
+  &quot;conclusion&quot;: &quot;不符合预期&quot;,
   &quot;answer_score&quot;: 100.0,
   &quot;tool_score&quot;: 0.0,
   &quot;path_score&quot;: 0.0,
   &quot;error&quot;: &quot;&quot;
 }
 </code></pre>
-<p><strong>读法</strong>：全中文字段名（<code>AgentPro地址</code>/<code>用户输入</code>/<code>预期回答内容</code>/<code>预期工具</code>/<code>期望路径</code>/<code>裁判模型.地址|模型|密钥</code>）被正确识别，数组形式的预期项也生效。答复得满分，但工具与路径未命中，结论仍是「与预期不一致」——<strong>结论由所有有效项共同决定</strong>。</p>
+<p><strong>读法</strong>：全中文字段名（<code>AgentPro地址</code>/<code>用户输入</code>/<code>预期回答内容</code>/<code>预期工具</code>/<code>期望路径</code>/<code>裁判模型.地址|模型|密钥</code>）被正确识别，数组形式的预期项也生效。答复得满分，但工具与路径未命中，综合分 <code>100×34% = 34</code>，处于 0–59 区间 → 「不符合预期」——<strong>结论由综合分分档决定</strong>。</p>
 <h4 id="4_1">示例 4：期望含多个必要条件，实际只覆盖一部分</h4>
 <p>裁判判定 0 分；无预期工具/路径时两项为 null。</p>
 <p>请求：</p>
@@ -988,7 +988,7 @@ cp .env.example .env
   &quot;actual_answer&quot;: &quot;出差回来后办理报销的流程如下：\n\n1. **整理票据**：收集并整理好所有与出差相关的发票、收据等报销凭证，确保票据真实、完整、合规。\n\n2. **填写报销单**：登录公司报销系统或填写纸质报销单，详细列明出差时间、地点、事由及各项费用明细（如交通费、住宿费、餐饮补贴等）。\n\n3. **附件上传/粘贴**：将电子发票上传至系统，或将纸质发票按要求粘贴在报销单后。\n\n4. **提交审批**：将填写完整的报销单提交给直属领导或相关负责人审批。\n\n5. **财务审核**：审批通过后，报销单流转至财务部门进行审核。\n\n6. **等待打款**：财务审核无误后，报销款项将打入您的工资卡或指定账户。\n\n**温馨提示**：\n- 请在出差结束后**15 个工作日内**完成报销申请，逾期可能不予受理。\n- 确保发票抬头为公司全称，税号正确。\n- 如有大额支出或特殊情况，建议提前与财务部门沟通。\n\n具体操作细节可参考公司《差旅与报销管理制度》或咨询财务部门。&quot;,
   &quot;actual_tools&quot;: [],
   &quot;actual_path&quot;: [],
-  &quot;conclusion&quot;: &quot;与预期不一致&quot;,
+  &quot;conclusion&quot;: &quot;不符合预期&quot;,
   &quot;answer_score&quot;: 0.0,
   &quot;tool_score&quot;: null,
   &quot;path_score&quot;: null,
@@ -1071,14 +1071,14 @@ cp .env.example .env
   &quot;actual_answer&quot;: &quot;需要。出差住宿费报销必须提供正规发票，这是财务报销的基本要求。发票上应包含住宿日期、金额、酒店名称等信息，并与出差申请单上的时间和地点相符。&quot;,
   &quot;actual_tools&quot;: [],
   &quot;actual_path&quot;: [],
-  &quot;conclusion&quot;: &quot;与预期不一致&quot;,
+  &quot;conclusion&quot;: &quot;不符合预期&quot;,
   &quot;answer_score&quot;: 50.0,
   &quot;tool_score&quot;: null,
   &quot;path_score&quot;: null,
   &quot;error&quot;: &quot;&quot;
 }
 </code></pre>
-<p><strong>读法</strong>：使用扁平写法：<code>裁判模型</code> 直接给模型名字符串，配合 <code>裁判模型地址</code>、<code>裁判模型密钥</code>。裁判判定只覆盖了部分必要信息，给出中间分 <code>50.0</code>，说明该项并非只有 0/100 两档。</p>
+<p><strong>读法</strong>：使用扁平写法：<code>裁判模型</code> 直接给模型名字符串，配合 <code>裁判模型地址</code>、<code>裁判模型密钥</code>。裁判判定只覆盖了部分必要信息，给出中间分 <code>50.0</code>，说明该项并非只有 0/100 两档。只评答复时综合分即 <code>answer_score</code>，50 处于 0–59 区间 → 「不符合预期」（若综合分达到 60–89 会给出「部分符合预期」并计入命中）。</p>
 <h3 id="83">8.3 附加实测：健康检查与参数校验</h3>
 <pre><code class="language-bash">$ curl -s http://127.0.0.1:8090/health
 {&quot;status&quot;:&quot;ok&quot;}
@@ -1094,6 +1094,7 @@ HTTP 422   # 响应体见 5.1
 <h2 id="9">9. 平台接入检查清单</h2>
 <ul>
 <li>[ ] <strong>把 <code>null</code> 当「不适用」处理</strong>，不转 0、不参与平均分计算。</li>
+<li>[ ] <strong>命中统计</strong>：「完全符合预期」或「部分符合预期」均计为命中，「不符合预期」不计入命中；<code>执行失败</code> 结合 <code>error</code> 单独归类。</li>
 <li>[ ] 一次请求只发一条用例；评估集的循环、并发与汇总在平台侧。</li>
 <li>[ ] 平台侧 HTTP 超时设置为 <code>&gt; 240s</code>（或按实际 <code>AGENTPRO_TIMEOUT_SECONDS + JUDGE_TIMEOUT_SECONDS + 余量</code>）。</li>
 <li>[ ] <code>agentpro_base_url</code> 用评测服务<strong>能直达</strong>的地址；容器部署不要用 <code>127.0.0.1</code>。</li>

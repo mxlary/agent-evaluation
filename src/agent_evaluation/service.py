@@ -35,6 +35,7 @@ FORMULAS = {
     "total_two": "只剩两项有效指标时，各按 50% 计分，不把 34/33 重新归一。",
     "total_one": "只剩一项有效指标时，该项即综合分。",
     "task_total": "执行成功且评分成功的用例综合分平均值。失败用例不按 0 分计入。",
+    "conclusion": "综合分 90-100 → 完全符合预期；60-89 → 部分符合预期；0-59 → 不符合预期。完全符合预期、部分符合预期均计为命中；不符合预期不计入命中。",
 }
 
 
@@ -86,7 +87,7 @@ async def evaluate_case(
     tools = score_tools(case.expected.tools, calls, ignore=request.options.ignore_tools)
     path = score_path(case.expected.path, calls, ignore=request.options.ignore_tools)
     total, weights = applicable_total(answer.score, tools.score, path.score)
-    label, reasons = conclusion(answer.score, tools.score, path.score)
+    label, reasons = conclusion(total, answer.score, tools.score, path.score)
     return CaseResult(
         case_id=case.case_id,
         name=case.name,

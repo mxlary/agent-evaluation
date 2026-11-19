@@ -111,7 +111,7 @@ async def test_single_case_response_matches_the_platform_contract(monkeypatch):
     assert body["answer_score"] == 100
     assert body["tool_score"] == 100
     assert body["path_score"] == 50
-    assert body["conclusion"] == "与预期不一致"
+    assert body["conclusion"] == "部分符合预期"
     assert body["error"] == ""
     assert "secret" not in response.text
 
@@ -156,10 +156,10 @@ def test_blank_expected_tool_and_path_scores_are_null():
         scores={"answer": 100, "tool": None, "path": None},
         tools=None,
         path=None,
-        conclusion="与预期一致",
+        conclusion="完全符合预期",
         answer=AnswerScore(mode="semantic", score=100),
     )
     viewed = to_platform_result(result)
     assert viewed.tool_score is None
     assert viewed.path_score is None
-    assert viewed.conclusion == "与预期一致"
+    assert viewed.conclusion == "完全符合预期"

@@ -86,7 +86,18 @@ async def test_failed_execution_is_excluded_from_the_average():
     scored = next(case for case in report.cases if case.case_id == "path")
     assert scored.path.order_mismatch is True
     assert scored.tools.score == 100
-    assert scored.conclusion == "与预期不一致"
+    assert scored.conclusion == "部分符合预期"
+
+
+def test_conclusion_bands_follow_the_total_score():
+    from agent_evaluation.scoring import conclusion
+
+    assert conclusion(100, 100, 100, 100)[0] == "完全符合预期"
+    assert conclusion(90, 100, 90, 100)[0] == "完全符合预期"
+    assert conclusion(89.9, 100, 50, 100)[0] == "部分符合预期"
+    assert conclusion(60, 60, None, None)[0] == "部分符合预期"
+    assert conclusion(59.9, 59.9, None, None)[0] == "不符合预期"
+    assert conclusion(34, 100, 0, 0)[0] == "不符合预期"
 
 
 def test_test_set_and_validation_set_are_joined_by_case_id():

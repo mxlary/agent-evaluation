@@ -158,17 +158,31 @@ def applicable_total(
     return total, weights
 
 
-def conclusion(answer: float | None, tool: float | None, path: float | None) -> tuple[str, list[str]]:
+def conclusion(
+    total: float | None,
+    answer: float | None,
+    tool: float | None,
+    path: float | None,
+) -> tuple[str, list[str]]:
+    """按综合分分档：90–100 → 完全符合预期；60–89 → 部分符合预期；0–59 → 不符合预期。
+
+    完全符合预期、部分符合预期均计为命中；不符合预期不计入命中。
+    执行失败用例不经过本函数，由上层直接标记「执行失败」。
+    """
     reasons: list[str] = []
     if answer is not None and answer < 100:
-        reasons.append("最终答复与预期不一致")
+        reasons.append("最终答复未完全符合预期")
     if tool is not None and tool < 100:
-        reasons.append("工具选择错误")
+        reasons.append("工具选择未完全命中预期")
     if path is not None and path < 100:
-        reasons.append("执行路径与预期不一致")
-    if reasons:
-        return "与预期不一致", reasons
-    return "与预期一致", ["与预期一致"]
+        reasons.append("执行路径未完全符合预期")
+    if total is None:
+        return "执行失败", ["没有可计分的有效项"]
+    if total >= 90:
+        return "完全符合预期", reasons or ["所有有效得分项均为 100"]
+    if total >= 60:
+        return "部分符合预期", reasons or ["综合分处于 60-89 区间"]
+    return "不符合预期", reasons or ["综合分低于 60"]
 
 
 def scoring_calls(case: CaseInput, trace: ActualTrace, *, include_subagent: bool) -> list[ToolCallRecord]:

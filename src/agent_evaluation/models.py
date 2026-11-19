@@ -280,7 +280,7 @@ class PlatformResult(BaseModel):
     actual_answer: str = Field(description="实际最终答复")
     actual_tools: list[str] = Field(description="实际工具，按首次出现去重")
     actual_path: list[str] = Field(description="实际路径，按调用顺序")
-    conclusion: str = Field(description="评估结论：与预期一致、与预期不一致、执行失败")
+    conclusion: str = Field(description="评估结论：完全符合预期、部分符合预期、不符合预期、执行失败")
     answer_score: float | None = Field(description="最终答复得分。执行失败时为 null")
     tool_score: float | None = Field(description="工具选择得分。未填预期工具或执行失败时为 null")
     path_score: float | None = Field(description="路径匹配得分。未填期望路径或执行失败时为 null")
