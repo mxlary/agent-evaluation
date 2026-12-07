@@ -47,6 +47,8 @@ curl -s http://127.0.0.1:8090/v1/evaluations \
 
 服务必须能访问平台本次请求里的 AgentPro 地址和裁判模型。平台后端必须能访问本服务的 `8090`。
 
+K8s（arm64）部署与运维见 [docs/k8s-guide.md](docs/k8s-guide.md)；裸进程部署见 [docs/deployment-testenv.md](docs/deployment-testenv.md)。
+
 ```bash
 cp .env.example .env
 docker compose up -d --build

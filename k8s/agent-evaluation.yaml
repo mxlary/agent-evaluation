@@ -1,0 +1,86 @@
+# agent-evaluation K8s 部署清单（arm64）
+# 用法：kubectl apply -f k8s/agent-evaluation.yaml
+# 镜像仓库：dockerhub.grgbanking.com:5000（HTTPS，GlobalSign 证书，无需 insecure-registries 配置）
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-evaluation
+  labels:
+    app: agent-evaluation
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: agent-evaluation
+  template:
+    metadata:
+      labels:
+        app: agent-evaluation
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent-evaluation
+          image: dockerhub.grgbanking.com:5000/agent-evaluation:v0.1.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8090
+              protocol: TCP
+          # 服务无状态；一次评估最长约 AGENTPRO_TIMEOUT_SECONDS + JUDGE_TIMEOUT_SECONDS + 余量
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 12
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          # 按需覆盖配置项，默认值见《运维指南》环境变量表；
+          # AGENTPRO_HEADERS 若要配置，建议改用 Secret 挂载
+          env: []
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-evaluation
+  labels:
+    app: agent-evaluation
+spec:
+  type: ClusterIP
+  selector:
+    app: agent-evaluation
+  ports:
+    - name: http
+      port: 8090
+      targetPort: http
+      protocol: TCP
